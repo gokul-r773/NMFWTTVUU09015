@@ -1,0 +1,325 @@
+// Portfolio Interactive Functionality
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializePortfolio();
+});
+
+// Main initialization function
+function initializePortfolio() {
+    setupSmoothScrolling();
+    setupSkillAnimations();
+    setupContactModal();
+    setupDreamToggle();
+    setupDownloadCV();
+}
+
+// Smooth scroll navigation
+function setupSmoothScrolling() {
+    const scrollButtons = document.querySelectorAll('[data-scroll]');
+    
+    scrollButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-scroll');
+            const targetElement = document.getElementById(targetId);
+            
+            if (targetElement) {
+                targetElement.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+                // Add visual feedback
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            }
+        });
+    });
+}
+
+// Skills bar animation
+function setupSkillAnimations() {
+    // Animate on page load
+    window.addEventListener('load', animateSkillBars);
+    
+    // Also animate when skills section comes into view
+    const skillsSection = document.getElementById('skills');
+    if (skillsSection) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateSkillBars();
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        observer.observe(skillsSection);
+    }
+}
+
+function animateSkillBars() {
+    const skillBars = document.querySelectorAll('.bar');
+    
+    skillBars.forEach((bar, index) => {
+        const value = bar.getAttribute('data-value') || 60;
+        const innerBar = bar.querySelector('i');
+        
+        // Reset animation
+        innerBar.style.width = '0%';
+        
+        // Animate with delay for staggered effect
+        setTimeout(() => {
+            innerBar.style.width = value + '%';
+        }, index * 200);
+    });
+}
+
+// Contact modal functionality
+function setupContactModal() {
+    const modal = document.getElementById('modalContact');
+    const openButton = document.getElementById('openContact');
+    const closeButton = document.getElementById('closeModal');
+    
+    if (!modal || !openButton || !closeButton) return;
+    
+    // Open modal
+    openButton.addEventListener('click', function() {
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    });
+    
+    // Close modal
+    closeButton.addEventListener('click', closeModal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+            closeModal();
+        }
+    });
+    
+    function closeModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = ''; // Restore scroll
+    }
+}
+
+// Dream project showcase toggle
+function setupDreamToggle() {
+    const toggleButton = document.getElementById('toggleDream');
+    const dreamShow = document.getElementById('dreamShow');
+    
+    if (!toggleButton || !dreamShow) return;
+    
+    toggleButton.addEventListener('click', function() {
+        const isVisible = dreamShow.style.display === 'block';
+        
+        if (isVisible) {
+            dreamShow.style.display = 'none';
+            this.textContent = 'Show Dream Project Showcase';
+        } else {
+            dreamShow.style.display = 'block';
+            this.textContent = 'Hide Dream Project Showcase';
+            
+            // Smooth scroll to the newly visible content
+            setTimeout(() => {
+                dreamShow.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }, 100);
+        }
+    });
+}
+
+// CV Download functionality
+function setupDownloadCV() {
+    const downloadButton = document.getElementById('downloadBtn');
+    
+    if (!downloadButton) return;
+    
+    downloadButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        generateAndDownloadCV();
+    });
+}
+
+function generateAndDownloadCV() {
+    const cvContent = `
+GOKUL R - CURRICULUM VITAE
+==========================
+
+PERSONAL INFORMATION
+--------------------
+Name: Gokul R
+Location: melpudhupet walajapet, Ranipet District
+Mobile: 8637616392
+Email: gokulbuiji3650@gmail.com
+
+CAREER OBJECTIVE
+----------------
+Railways jobs and build a successful career while inspiring others.
+
+EDUCATION
+---------
+Bachelor of Computer Applications (B.C.A.)
+University: Thiruvalluvar University
+Location: Arakkonam, Attupakkam
+
+TECHNICAL SKILLS
+----------------
+• Programming Languages: Python, C++
+• English Communication (Mudhalvan Course)
+• Problem Solving
+• Creativity & Basic Computer Applications
+
+LANGUAGES
+---------
+• Tamil - Fluent
+• English - Basic
+
+PROJECTS & ACHIEVEMENTS
+-----------------------
+• English Communications - Completed course project focused on 
+  communication exercises and presentations
+• Completed Mudhalvan Course - Improved English Communication 
+  & Leadership Skills
+
+DREAM PROJECT
+-------------
+Founder – "Orphanage Service"
+Mission: Changing Lives — Helping children find their dreams
+
+Objectives:
+• Serve orphaned children with love and care
+• Empower children to pursue their dreams  
+• Inspire self-reliance instead of dependency
+
+Future Plans:
+• Short-term: Partner with local NGOs and schools
+• Mid-term: Build mentorship & skills programs
+• Long-term: Open residential facility and scholarship fund
+
+INSPIRATION
+-----------
+• Inspired by Dr. A.P.J Abdul Kalam — "Missile Man of India"
+• Inspired by parents
+
+Generated on: ${new Date().toLocaleDateString()}
+    `.trim();
+    
+    try {
+        const blob = new Blob([cvContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url;
+        downloadLink.download = 'GokulR_CV.txt';
+        
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        
+        URL.revokeObjectURL(url);
+        
+        // Show feedback
+        showDownloadFeedback();
+        
+    } catch (error) {
+        console.error('Error downloading CV:', error);
+        alert('Sorry, there was an error downloading the CV. Please try again.');
+    }
+}
+
+function showDownloadFeedback() {
+    const downloadButton = document.getElementById('downloadBtn');
+    const originalText = downloadButton.textContent;
+    
+    downloadButton.textContent = '? Downloaded!';
+    downloadButton.style.background = 'linear-gradient(90deg, #10b981, #059669)';
+    
+    setTimeout(() => {
+        downloadButton.textContent = originalText;
+        downloadButton.style.background = '';
+    }, 2000);
+}
+
+// Utility function for smooth animations
+function animateElement(element, property, from, to, duration = 300) {
+    const start = performance.now();
+    
+    function animate(currentTime) {
+        const elapsed = currentTime - start;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        const value = from + (to - from) * progress;
+        element.style[property] = value + (property.includes('width') ? '%' : 'px');
+        
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        }
+    }
+    
+    requestAnimationFrame(animate);
+}
+
+// Enhanced button interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const buttons = document.querySelectorAll('.btn');
+    
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        });
+        
+        button.addEventListener('click', function() {
+            // Add ripple effect
+            const ripple = document.createElement('span');
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255,255,255,0.3);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                pointer-events: none;
+            `;
+            
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (rect.width / 2 - size / 2) + 'px';
+            ripple.style.top = (rect.height / 2 - size / 2) + 'px';
+            
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                if (ripple.parentNode) {
+                    ripple.parentNode.removeChild(ripple);
+                }
+            }, 600);
+        });
+    });
+});
+
+// Add ripple animation CSS
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes ripple {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
