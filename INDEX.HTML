@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Presentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="slide container" id="slide1">
+    <h1>Welcome to My Presentation</h1>
+    <h2>By Gokul</h2>
+    <button onclick="nextSlide(2)">Next</button>
+  </div>
+
+  <div class="slide container" id="slide2" style="display:none;">
+    <h1>About Me</h1>
+    <p><b>Name:</b> Gokul</p>
+    <p><b>From:</b> Ranipet, Tamil Nadu</p>
+    <p><b>Studying:</b> BCA - 2nd Year</p>
+    <p><b>University:</b> Thiruvalluvar University</p>
+    <button onclick="nextSlide(3)">Next</button>
+  </div>
+
+  <div class="slide container" id="slide3" style="display:none;">
+    <h1>My Dream</h1>
+    <p>I want to join the <b>Railways</b>.</p>
+    <button onclick="nextSlide(4)">Next</button>
+  </div>
+
+  <div class="slide container" id="slide4" style="display:none;">
+    <h1>My Skills</h1>
+    <p>• Kabadi</p>
+    <button onclick="nextSlide(5)">Next</button>
+  </div>
+
+  <div class="slide container" id="slide5" style="display:none;">
+    <h1>Inspiration</h1>
+    <p>Inspired by my Parents ❤️</p>
+    <button onclick="nextSlide(6)">Next</button>
+  </div>
+
+  <div class="slide container" id="slide6" style="display:none;">
+    <h1>Thank You!</h1>
+    <p>Thanks for watching my presentation.</p>
+    <button onclick="restartPresentation()">Start Over</button>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
